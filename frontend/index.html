@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Diff Finder - Text Difference Analysis Tool</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- 헤더 -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-code-branch"></i> Text Diff Finder</h1>
+                <p>Analyze and visualize text differences in Git diff style</p>
+            </div>
+        </header>
+
+        <!-- 메인 컨텐츠 -->
+        <main class="main-content">
+            <!-- 입력 섹션 -->
+            <section class="input-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-edit"></i> Input Texts to Compare</h2>
+                    <div class="controls">
+                        <button id="add-text-btn" class="btn btn-secondary">
+                            <i class="fas fa-plus"></i> Add Text
+                        </button>
+                        <button id="compare-btn" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Compare
+                        </button>
+                    </div>
+                </div>
+
+                <div id="text-inputs" class="text-inputs">
+                    <!-- 기준 텍스트 (첫 번째) -->
+                    <div class="text-input-container" data-index="0">
+                        <div class="input-header">
+                            <div class="header-left">
+                                <label class="input-label">
+                                    <i class="fas fa-file-alt"></i> Baseline Text
+                                    <span class="label-badge">Original</span>
+                                </label>
+                            </div>
+                            <div class="header-right">
+                                <div class="memo-inline">
+                                    <label class="memo-inline-label">
+                                        <i class="fas fa-sticky-note"></i> Memo:
+                                    </label>
+                                    <input 
+                                        type="text"
+                                        class="memo-inline-input" 
+                                        placeholder="Add memo..."
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="input-content">
+                            <textarea 
+                                class="text-input" 
+                                placeholder="Enter the baseline text for comparison..."
+                                rows="8"
+                            ></textarea>
+                        </div>
+                    </div>
+
+                    <!-- 비교 텍스트 (두 번째) -->
+                    <div class="text-input-container" data-index="1">
+                        <div class="input-header">
+                            <div class="header-left">
+                                <label class="input-label">
+                                    <i class="fas fa-file-alt"></i> Comparison Text #1
+                                </label>
+                            </div>
+                            <div class="header-right">
+                                <div class="memo-inline">
+                                    <label class="memo-inline-label">
+                                        <i class="fas fa-sticky-note"></i> Memo:
+                                    </label>
+                                    <input 
+                                        type="text"
+                                        class="memo-inline-input" 
+                                        placeholder="Add memo..."
+                                    />
+                                </div>
+                                <button class="btn-remove" onclick="removeTextInput(1)">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="input-content">
+                            <textarea 
+                                class="text-input" 
+                                placeholder="Enter text to compare..."
+                                rows="8"
+                            ></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 로딩 및 상태 -->
+            <div id="loading" class="loading hidden">
+                <div class="loading-spinner">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <span>Comparing texts...</span>
+                </div>
+            </div>
+
+            <div id="error-message" class="error-message hidden">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span class="error-text"></span>
+            </div>
+
+            <!-- 결과 섹션 -->
+            <section id="results-section" class="results-section hidden">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-bar"></i> Comparison Results</h2>
+                    <div class="result-controls">
+                        <div class="view-options">
+                            <button class="btn btn-outline active" data-view="unified">Unified View</button>
+                            <button class="btn btn-outline" data-view="split">Split View</button>
+                        </div>
+                        <div class="filter-options">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="show-unchanged" checked>
+                                <span>Show unchanged lines</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 탭 네비게이션 -->
+                <div id="comparison-tabs" class="comparison-tabs">
+                    <!-- 동적으로 생성됨 -->
+                </div>
+
+                <!-- 통계 정보 -->
+                <div id="comparison-stats" class="comparison-stats">
+                    <!-- 동적으로 생성됨 -->
+                </div>
+
+                <!-- 비교 결과 컨텐츠 -->
+                <div id="comparison-content" class="comparison-content">
+                    <!-- 동적으로 생성됨 -->
+                </div>
+            </section>
+        </main>
+
+        <!-- 푸터 -->
+        <footer class="footer">
+            <div class="footer-content">
+                <p>&copy; 2024 Text Diff Finder. Text difference analysis and visualization web application</p>
+                <div class="footer-links">
+                    <a href="/docs" target="_blank">
+                        <i class="fas fa-book"></i> API Docs
+                    </a>
+                    <a href="https://github.com" target="_blank">
+                        <i class="fab fa-github"></i> GitHub
+                    </a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 모달 -->
+    <div id="help-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-question-circle"></i> How to Use Text Diff Finder</h3>
+                <button class="modal-close" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="help-section">
+                    <h4>Basic Usage</h4>
+                    <ol>
+                        <li>Enter the original (baseline) text in the first text area.</li>
+                        <li>Enter texts to compare in the second and subsequent text areas.</li>
+                        <li>Use 'Add Text' button to add up to 10 comparison targets.</li>
+                        <li>Click 'Compare' button to analyze the differences.</li>
+                    </ol>
+                </div>
+                <div class="help-section">
+                    <h4>Difference Indicators</h4>
+                    <ul>
+                        <li><span class="diff-added">+ Green</span>: Added lines</li>
+                        <li><span class="diff-removed">- Red</span>: Removed lines</li>
+                        <li><span class="diff-modified">~ Yellow</span>: Modified lines</li>
+                        <li><span class="diff-unchanged">  Gray</span>: Unchanged lines</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 도움말 버튼 -->
+    <button id="help-btn" class="help-btn" onclick="showModal()">
+        <i class="fas fa-question-circle"></i>
+    </button>
+
+    <script src="script.js"></script>
+</body>
+</html>
